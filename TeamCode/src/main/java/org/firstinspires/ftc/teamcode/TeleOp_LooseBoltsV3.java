@@ -6,7 +6,6 @@ import static java.lang.Math.cos;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraCompatibilityManager;
@@ -320,9 +319,7 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
         autoAdjustOn = toggleAutoAdjust.toggle(autoAdjustOnBind);
 
 
-        double autoForward = 0;
         double autoRight = 0;
-        double autoRotationCW = 0;
         if (autoAdjustOn) {
             String scoreAudience;
             if (returnCameraData("elevation", alliance + " SCORING") > returnCameraData("elevation", alliance + " AUDIENCE")) {
@@ -336,7 +333,8 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
             }
 
              */
-
+            double autoRotationCW;
+            double autoForward;
             List<AprilTagDetection> currentDetections = aprilTag.getDetections();
             for (AprilTagDetection detection : currentDetections) {
                 if (detection instanceof AprilTagSingleDetection) {
@@ -363,25 +361,22 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
 
             int targetRange = 50; //inches
             int targetBearing = 0; //degrees
-            double rangeDist = returnCameraData("range", alliance + scoreAudience) - targetRange;
-            double bearingDist = returnCameraData("bearing", alliance + scoreAudience) - targetBearing;
+            double range = returnCameraData("range", alliance + scoreAudience);
+            double bearing = returnCameraData("bearing", alliance + scoreAudience);
 
-            if (rangeDist >= 0) {
-                autoForward = (-0.5 * cos(4 * rangeDist)) + 0.5;
-            } else {
-                autoForward = -((-0.5 * cos(4 * rangeDist)) + 0.5);
-            }
-            if (bearingDist >= 0) {
-                autoForward = (-0.3 * cos(1.2 * bearingDist)) - (0.5 * cos (0.5 * bearingDist)) + 0.8;
-            } else {
-                autoForward = -((-0.3 * cos(1.2 * bearingDist)) - (0.5 * cos (0.5 * bearingDist)) + 0.8);
+            if (bearing >= 180) {
+                bearing -= 360;
             }
 
+            autoForward = (-0.5 * cos(4 * (range - targetRange))) + 0.5;
+            if (range < 0) {
+                autoForward *= -1;
+            }
 
-            autoRotationCW = 0.1;
-
-
-
+            autoRotationCW = (-0.3 * cos(1.2 * (bearing - targetBearing))) - (0.5 * cos (0.5 * (bearing - targetBearing))) + 0.8;
+            if (bearing < 0) {
+                autoRotationCW *= -1;
+            }
 
 
             motorPowerBlFlBrFr = drive.getMotorPower(
