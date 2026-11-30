@@ -39,6 +39,7 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
     boolean scoring = true;
     boolean allianceBlue = true;
     String alliance = "BLUE";
+    double p = 3;
 
 
 
@@ -390,6 +391,24 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
                     rotationCWBind * sensitivity);
         }
         //====================================/\
+
+
+        if (gamepad1.dpadUpWasPressed()) {
+            p += 1;
+        }
+        if (gamepad1.dpadDownWasPressed() && p >= 1) {
+            p -= 1;
+        }
+
+        shooterMotor.setPIDFCoefficients(p, 0, 0, 11.7025);
+
+
+
+
+
+
+
+
 
 
 
