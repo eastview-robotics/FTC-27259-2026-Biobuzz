@@ -26,9 +26,6 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
     //General Variables
     boolean dropIntake = false;
     boolean gateOpen = false;
-    boolean spindexerOn = false;
-    boolean spindexerCW = true;
-    int spindexerDirection;
     boolean intakeIn = true;
     int intakeDirection;
     boolean shooterMotorOn = false;
@@ -36,7 +33,6 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
     double targetRPM = 0;
     double sensitivity = 1;
     boolean autoAdjustOn = false;
-    boolean scoring = true;
     boolean allianceBlue = true;
     String alliance = "BLUE";
     double p = 3;
@@ -46,8 +42,6 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
     //Toggle Button
     ToggleButton toggleDropIntake = new ToggleButton(dropIntake);
     ToggleButton toggleGate = new ToggleButton(gateOpen);
-    ToggleButton toggleSpindexer = new ToggleButton(spindexerOn);
-    ToggleButton toggleSpindexerDirection = new ToggleButton(spindexerCW);
     ToggleButton toggleIntakeDirection = new ToggleButton(intakeIn);
     ToggleButton toggleShooterMotor = new ToggleButton(shooterMotorOn);
     ToggleButton toggleAutoAdjust = new ToggleButton(autoAdjustOn);
@@ -186,7 +180,6 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
         double intakeMotorPowerBind = gamepad2.left_trigger; //variable input
         boolean intakeMotorDirectionBind = gamepad2.dpad_down; //boolean input
         double turretDirectionBind = gamepad2.right_stick_x; //boolean input
-        toggleGateBind = gamepad2.x; //boolean input
         boolean toggleShooterMotorBind = gamepad2.b; //boolean input
         boolean increaseShooterMotorSpeedBind = gamepad2.rightBumperWasPressed(); //boolean input, ***MUST ADD: gamepad2.""WasPressed()***
         boolean decreaseShooterMotorSpeedBind = gamepad2.leftBumperWasPressed(); //boolean input, ***MUST ADD: gamepad2.""WasPressed()***
@@ -336,29 +329,6 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
              */
             double autoRotationCW;
             double autoForward;
-            List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-            for (AprilTagDetection detection : currentDetections) {
-                if (detection instanceof AprilTagSingleDetection) {
-                    AprilTagSingleDetection singleDet = (AprilTagSingleDetection) detection;
-                    if (singleDet.metadata != null) {
-                        autoRotationCW = 0.2;
-                    }
-                }
-            }
-
-            /*
-            if (returnCameraData("range", alliance + scoreAudience) > 53) {
-                autoForward = -0.2;
-            } else if (returnCameraData("range", alliance + scoreAudience) < 47) {
-                autoForward = 0.2;
-            }
-            if (returnCameraData("bearing", alliance + scoreAudience) > 4) {
-                autoRotationCW = -0.1;
-            } else if (returnCameraData("bearing", alliance + scoreAudience) < -4) {
-                autoRotationCW = 0.1;
-            }
-
-             */
 
             int targetRange = 50; //inches
             int targetBearing = 0; //degrees
@@ -379,6 +349,15 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
                 autoRotationCW *= -1;
             }
 
+            List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+            for (AprilTagDetection detection : currentDetections) {
+                if (detection instanceof AprilTagSingleDetection) {
+                    AprilTagSingleDetection singleDet = (AprilTagSingleDetection) detection;
+                    if (singleDet.metadata != null) {
+                        autoRotationCW = 0.2;
+                    }
+                }
+            }
 
             motorPowerBlFlBrFr = drive.getMotorPower(
                     autoForward,
