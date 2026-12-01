@@ -304,6 +304,7 @@ public class TeleOp_LooseBoltsV3 extends OpMode {
         // **HAPTICS**
         if(gateOpen) {
             gamepad1.rumble(0.25, 0.75, 100);
+            gamepad2.rumble(0.25, 0.75, 100);
         }
         //====================================/\
 
